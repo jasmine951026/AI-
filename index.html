@@ -130,11 +130,13 @@
 
   <script>
     // 部署 Streamlit Cloud 後，把下方 URL 換成你的真實連結
-    const CUSTOM_APPS = [
-      { id:"A", title:"漢字部件與易混字辨析器", pain:"解決形近字混淆與筆順記憶負擔", url:"https://vuvkhbpbfmcpk4qhmkycvq.streamlit.app/" },
-      { id:"B", title:"聽力情境腳本與聽寫生成器", pain:"依程度產出自然語速對話與干擾選項",:"https://a93uen2ad48fakgwaefkqc.streamlit.app/" },
-      { id:"C", title:"跨文化禮儀對比與討論卡", pain:"降低文化誤解、提升課堂口語互動",https://qjthmv2fruvxitykcg6fyj.streamlit.app/" }
-    ];
+    
+const CUSTOM_APPS = [
+  { id:"A", title:"漢字部件與易混字辨析器", pain:"解決形近字混淆與筆順記憶負擔", url:"https://ruvkhbpbfmcpk4qhmkycvq.streamlit.app/" },
+  { id:"B", title:"聽力情境腳本與聽寫生成器", pain:"依程度產出自然語速對話與干擾選項", url:"https://a93uen2ad48fakgwaefkqc.streamlit.app/" },
+  { id:"C", title:"跨文化禮儀對比與討論卡", pain:"降低文化誤解、提升課堂口語互動", url:"https://qjthmv2fruvxitykcg6fyj.streamlit.app" }
+];
+
 
     document.querySelectorAll('#menu button').forEach(btn => {
       btn.addEventListener('click', () => {
