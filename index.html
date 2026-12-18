@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L2 華語備課工作台｜匿名展示版</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --border:#334155; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    header { padding:24px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:center; }
+    h1 { margin:0; font-size:1.35rem; }
+    .badge { font-size:.8rem; color:var(--accent); border:1px solid var(--accent); padding:2px 10px; border-radius:999px; }
+    .layout { display:grid; grid-template-columns: 280px 1fr; min-height:calc(100vh - 82px); }
+    nav { border-right:1px solid var(--border); padding:16px; display:flex; flex-direction:column; gap:8px; }
+    nav button { text-align:left; background:transparent; color:var(--text); border:1px solid transparent; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:.92rem; }
+    nav button:hover { background:var(--card); }
+    nav button.active { background:var(--card); border-color:var(--accent); color:var(--accent); font-weight:600; }
+    .group-title { font-size:.75rem; color:var(--muted); margin:10px 0 4px 8px; text-transform:uppercase; }
+    main { padding:24px; max-width:920px; }
+    .panel { display:none; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; }
+    .panel.active { display:block; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+    input, select, textarea { width:100%; padding:10px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:.95rem; }
+    textarea { min-height:170px; font-family:ui-monospace, SFMono-Regular, monospace; }
+    .actions { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; }
+    button.primary { background:var(--accent); color:#0f172a; border:none; padding:10px 16px; border-radius:8px; font-weight:700; cursor:pointer; }
+    button.secondary { background:#334155; color:var(--text); border:none; padding:10px 14px; border-radius:8px; cursor:pointer; }
+    .ext-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-top:12px; }
+    .ext-card { background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:14px; }
+    .ext-card a { color:var(--accent); text-decoration:none; font-weight:600; }
+    @media (max-width:780px) { .layout { grid-template-columns:1fr; } nav { border-right:none; border-bottom:1px solid var(--border); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AI 輔助華語備課整合系統</h1>
+      <div style="color:var(--muted);font-size:.88rem;">串接 8 個教學模組（5 基礎＋3 自創）｜匿名展示版</div>
+    </div>
+    <span class="badge">Anon ID: #TCFL-ANON</span>
+  </header>
+
+  <div class="layout">
+    <nav id="menu">
+      <div class="group-title">基礎必備（5）</div>
+      <button class="active" data-tab="vocab-slide">1. 生詞簡報提示詞</button>
+      <button data-tab="grammar-slide">2. 語法點簡報提示詞</button>
+      <button data-tab="visual-prompt">3. 生詞示意圖／影片提示詞</button>
+      <button data-tab="level-links">4. 教材／國教院等級比對</button>
+      <button data-tab="infogap">5. Information Gap 工作單</button>
+      <div class="group-title">自創工具串接（3）</div>
+      <button data-tab="custom-hub">6–8. 自創工具 A/B/C 入口</button>
+    </nav>
+
+    <main>
+      <!-- 1. 生詞簡報提示詞 -->
+      <section class="panel active" id="vocab-slide">
+        <h2>生詞簡報製作提示詞生成器</h2>
+        <div class="grid">
+          <div><label>程度（TOCFL / CEFR）</label><select id="v-level"><option>A1 入門</option><option>A2 基礎</option><option selected>B1 進階</option><option>B2 高階</option></select></div>
+          <div><label>生詞清單（逗號分隔）</label><input id="v-words" value="預約, 取消, 座位, 準時" /></div>
+          <div><label>課堂時長（分鐘）</label><input id="v-mins" type="number" value="20" /></div>
+        </div>
+        <div class="actions"><button class="primary" onclick="genVocabPrompt()">產生提示詞</button><button class="secondary" onclick="copyOut('v-out')">複製</button></div>
+        <div style="margin-top:12px;"><label>輸出提示詞</label><textarea id="v-out"></textarea></div>
+      </section>
+
+      <!-- 2. 語法點簡報提示詞 -->
+      <section class="panel" id="grammar-slide">
+        <h2>語法點簡報製作提示詞生成器</h2>
+        <div class="grid">
+          <div><label>目標語法</label><input id="g-pat" value="把字句（結果補語）" /></div>
+          <div><label>母語背景</label><input id="g-l1" value="英語／日語" /></div>
+          <div><label>常見偏誤</label><input id="g-err" value="漏掉補語、誤用被字句" /></div>
+        </div>
+        <div class="actions"><button class="primary" onclick="genGrammarPrompt()">產生提示詞</button><button class="secondary" onclick="copyOut('g-out')">複製</button></div>
+        <div style="margin-top:12px;"><label>輸出提示詞</label><textarea id="g-out"></textarea></div>
+      </section>
+
+      <!-- 3. 生詞示意圖／影片提示詞 -->
+      <section class="panel" id="visual-prompt">
+        <h2>生詞示意表徵圖／影片提示詞生成器</h2>
+        <div class="grid">
+          <div><label>目標詞彙</label><input id="vis-word" value="排隊" /></div>
+          <div><label>媒材類型</label><select id="vis-type"><option>靜態示意圖（無文字干擾）</option><option>5 秒短影片（動作對比）</option></select></div>
+        </div>
+        <div class="actions"><button class="primary" onclick="genVisualPrompt()">產生提示詞</button><button class="secondary" onclick="copyOut('vis-out')">複製</button></div>
+        <div style="margin-top:12px;"><label>輸出提示詞</label><textarea id="vis-out"></textarea></div>
+      </section>
+
+      <!-- 4. 教材比對資料庫 / 國教院等級連結 -->
+      <section class="panel" id="level-links">
+        <h2>教材比對資料庫與等級查詢入口</h2>
+        <p style="color:var(--muted);">快速開啟外部權威資源，並記錄本次備課查核詞彙。</p>
+        <div class="ext-grid">
+          <div class="ext-card">
+            <div><strong>國家教育研究院</strong></div>
+            <p style="font-size:.88rem;color:var(--muted);">華語文能力基準／分級詞彙查詢</p>
+            <a href="https://www.naer.edu.tw/" target="_blank" rel="noopener">前往國教院官網 ↗</a>
+          </div>
+          <div class="ext-card">
+            <div><strong>TOCFL 官方資源</strong></div>
+            <p style="font-size:.88rem;color:var(--muted);">對照測驗級別與詞彙範圍</p>
+            <a href="https://tocfl.edu.tw/" target="_blank" rel="noopener">前往 TOCFL 官網 ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Information Gap 工作單 -->
+      <section class="panel" id="infogap">
+        <h2>Information Gap（資訊差）工作單生成器</h2>
+        <div class="grid">
+          <div><label>情境主題</label><input id="ig-topic" value="高鐵訂票與改期" /></div>
+          <div><label>核心句型</label><input id="ig-pat" value="請問還有……嗎？／我想改成……" /></div>
+        </div>
+        <div class="actions"><button class="primary" onclick="genInfoGap()">產生 A/B 雙份工作單</button><button class="secondary" onclick="copyOut('ig-out')">複製</button></div>
+        <div style="margin-top:12px;"><label>工作單草稿（Markdown）</label><textarea id="ig-out"></textarea></div>
+      </section>
+
+      <!-- 6-8. 自創工具串接 -->
+      <section class="panel" id="custom-hub">
+        <h2>自創華語教學輔助工具（A / B / C）串接區</h2>
+        <p style="color:var(--muted);">將你的 Streamlit Cloud 網址填入下方 <code>CONFIG</code> 即可統一導覽（目前為示範佔位）。</p>
+        <div class="ext-grid" id="custom-cards"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // 部署 Streamlit Cloud 後，把下方 URL 換成你的真實連結
+    const CUSTOM_APPS = [
+      { id:"A", title:"漢字部件與易混字辨析器", pain:"解決形近字混淆與筆順記憶負擔", url:"https://share.streamlit.io/" },
+      { id:"B", title:"聽力情境腳本與聽寫生成器", pain:"依程度產出自然語速對話與干擾選項", url:"https://share.streamlit.io/" },
+      { id:"C", title:"跨文化禮儀對比與討論卡", pain:"降低文化誤解、提升課堂口語互動", url:"https://share.streamlit.io/" }
+    ];
+
+    document.querySelectorAll('#menu button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#menu button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function genVocabPrompt() {
+      const level = v('v-level'), words = v('v-words'), mins = v('v-mins');
+      setVal('v-out', `你是資深對外華語教師。請為「${level}」學習者設計一份 ${mins} 分鐘生詞簡報大綱與逐頁提示詞。\n目標詞彙：${words}\n要求：\n1. 每詞提供自然例句、常見搭配、易混詞提醒。\n2. 最後附 3 題情境選擇題與解答。\n3. 輸出適合貼入 Gamma/Canva 的投影片結構。`);
+    }
+    function genGrammarPrompt() {
+      const pat = v('g-pat'), l1 = v('g-l1'), err = v('g-err');
+      setVal('g-out', `請製作「${pat}」教學簡報提示詞（母語背景：${l1}）。\n重點包含：語用情境、句式結構圖、正反例對比、常見偏誤修正（${err}），以及 2 分鐘師生問答引導句。`);
+    }
+    function genVisualPrompt() {
+      const word = v('vis-word'), type = v('vis-type');
+      setVal('vis-out', `Create a clean educational ${type} illustrating the Mandarin Chinese word "${word}".\nStyle: flat vector editorial illustration, high contrast, uncluttered background, NO text labels or captions inside the image, culturally neutral East Asian classroom context.`);
+    }
+    function genInfoGap() {
+      const topic = v('ig-topic'), pat = v('ig-pat');
+      setVal('ig-out', `### 主題：${topic}\n目標句型：${pat}\n\n#### 學生 A（缺：出發時間、票價）\n- 班次：08:15 / 09:30\n- 座位：靠窗\n- 任務：問學生 B 時間與票價並完成訂位。\n\n#### 學生 B（缺：班次、座位偏好）\n- 時間：08:15（NT$1,490）、09:30（NT$1,490）\n- 任務：回答學生 A 並確認是否改期。`);
+    }
+    function v(id){ return document.getElementById(id).value.trim(); }
+    function setVal(id, val){ document.getElementById(id).value = val; }
+    function copyOut(id){ navigator.clipboard?.writeText(document.getElementById(id).value); }
+
+    const hub = document.getElementById('custom-cards');
+    CUSTOM_APPS.forEach(app => {
+      const div = document.createElement('div');
+      div.className = 'ext-card';
+      div.innerHTML = `<div><strong>自創 ${app.id}：${app.title}</strong></div><p style="font-size:.88rem;color:var(--muted);">${app.pain}</p><a href="${app.url}" target="_blank" rel="noopener">開啟 App ↗</a>`;
+      hub.appendChild(div);
+    });
+    genVocabPrompt(); genGrammarPrompt(); genVisualPrompt(); genInfoGap();
+  </script>
+</body>
+</html>
